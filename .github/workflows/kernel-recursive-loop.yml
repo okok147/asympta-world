@@ -37,8 +37,13 @@ jobs:
     timeout-minutes: 30
     env:
       STATE_BRANCH: kernel-lab-state
-      OUTPUT_DIR: /tmp/asympta-kernel-loop
     steps:
+      - name: Allocate private test output
+        shell: bash
+        run: |
+          output="$(mktemp -d "$RUNNER_TEMP/kernel-loop.XXXXXX")"
+          printf 'OUTPUT_DIR=%s\n' "$output" >> "$GITHUB_ENV"
+
       - name: Checkout kernel
         uses: actions/checkout@v7
         with:
@@ -58,8 +63,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin "${STATE_BRANCH}:refs/remotes/origin/${STATE_BRANCH}" || true
-          if git show "origin/${STATE_BRANCH}:kernel-lab/state.json" > /tmp/kernel-loop-state.json 2>/dev/null; then
-            echo "KERNEL_LOOP_STATE_PATH=/tmp/kernel-loop-state.json" >> "$GITHUB_ENV"
+          if git show "origin/${STATE_BRANCH}:kernel-lab/state.json" > ${OUTPUT_DIR}/input-state.json 2>/dev/null; then
+            printf 'KERNEL_LOOP_STATE_PATH=%s\n' "$OUTPUT_DIR/input-state.json" >> "$GITHUB_ENV"
           fi
 
       - name: Verify recursive lab invariants
@@ -71,7 +76,6 @@ jobs:
           set -euo pipefail
           CASES="${{ inputs.cases || '320' }}"
           SEED="$(( ${{ github.run_id }} % 2147483647 ))"
-          rm -rf "${OUTPUT_DIR}"
           node --experimental-loader ./scripts/cloudflare-node-loader.mjs \
             scripts/run-kernel-recursive-loop.mjs \
             "--count=${CASES}" \
@@ -80,12 +84,13 @@ jobs:
           cat "${OUTPUT_DIR}/summary.md" >> "$GITHUB_STEP_SUMMARY"
           cat "${OUTPUT_DIR}/metrics.env" >> "$GITHUB_ENV"
 
-      - name: Publish trajectory artifact
+      - name: Upload requested trajectory summary
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: kernel-recursive-${{ github.run_id }}
-          path: /tmp/asympta-kernel-loop
-          retention-days: 30
+          path: ${{ env.OUTPUT_DIR }}/summary.md
+          retention-days: 1
 
       - name: Persist weighted curriculum and latest trajectories
         if: github.event_name != 'pull_request'
@@ -148,3 +153,12 @@ jobs:
             gh issue comment "${EXISTING}" --body "Generation ${KERNEL_LOOP_GENERATION} reproduced zero uncontrolled failures. Closing this incident; the recursive lab continues running."
             gh issue close "${EXISTING}"
           fi
+
+
+      - name: Remove test trajectories after all consumers
+        if: always()
+        shell: bash
+        run: |
+          case "${OUTPUT_DIR:-}" in
+            "$RUNNER_TEMP"/kernel-loop.*) rm -rf -- "$OUTPUT_DIR" ;;
+          esac
