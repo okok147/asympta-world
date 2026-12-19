@@ -1,7 +1,7 @@
 {
   "version": "asympta.kernel-recursive-state/0.1",
-  "generation": 558,
-  "totalCases": 178560,
+  "generation": 559,
+  "totalCases": 178880,
   "attackWeights": {
     "baseline_success": 0.25,
     "controlled_no_capability": 8,
@@ -23,5 +23,5 @@
     "verification": 0.25
   },
   "uncontrolledFingerprints": [],
-  "lastRunAt": "2026-12-19T15:57:10.585Z"
+  "lastRunAt": "2026-12-19T19:53:12.223Z"
 }
