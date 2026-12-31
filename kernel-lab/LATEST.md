@@ -1,12 +1,12 @@
-# Asympta Kernel Recursive Lab — generation 605
+# Asympta Kernel Recursive Lab — generation 606
 
-Seed: `1414985249`
+Seed: `1480920273`
 
 ## Process integrity
 
 - Cases: **320**
-- Completed: **35**
-- Controlled / predictable failures: **285**
+- Completed: **32**
+- Controlled / predictable failures: **288**
 - Uncontrolled failures: **0**
 - Process integrity rate: **100.00%**
 - Deterministic replay rate: **100.00%**
@@ -19,15 +19,15 @@ A controlled failure is a valid terminal result. The lab only treats hangs, non-
 | Family | Total | Completed | Controlled failure | Uncontrolled |
 | --- | ---: | ---: | ---: | ---: |
 | baseline_success | 4 | 4 | 0 | 0 |
-| controlled_no_capability | 61 | 0 | 61 | 0 |
-| controlled_human_input | 58 | 0 | 58 | 0 |
-| controlled_approval | 60 | 11 | 49 | 0 |
-| multilingual_noise | 7 | 7 | 0 | 0 |
-| novel_requirement | 60 | 0 | 60 | 0 |
-| step_pressure | 57 | 0 | 57 | 0 |
-| fallback_route | 5 | 5 | 0 | 0 |
+| controlled_no_capability | 72 | 0 | 72 | 0 |
+| controlled_human_input | 55 | 0 | 55 | 0 |
+| controlled_approval | 56 | 16 | 40 | 0 |
+| multilingual_noise | 6 | 6 | 0 | 0 |
+| novel_requirement | 63 | 0 | 63 | 0 |
+| step_pressure | 58 | 0 | 58 | 0 |
+| fallback_route | 3 | 3 | 0 | 0 |
 | reordered_requirements | 2 | 2 | 0 | 0 |
-| compound_noise | 6 | 6 | 0 | 0 |
+| compound_noise | 1 | 1 | 0 | 0 |
 
 ## Adaptive weights
 
